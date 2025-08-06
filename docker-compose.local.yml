@@ -1,0 +1,44 @@
+services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: student_eval_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123456
+      MYSQL_DATABASE: student_evaluation
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: app_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - student_eval_network
+    restart: unless-stopped
+    command: --default-authentication-plugin=mysql_native_password
+
+  # MinIO 对象存储
+  minio:
+    image: minio/minio:latest
+    container_name: student_eval_minio
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - student_eval_network
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  minio_data:
+
+networks:
+  student_eval_network:
+    driver: bridge
